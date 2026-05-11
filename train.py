@@ -13,7 +13,7 @@ from torch.optim.lr_scheduler import ExponentialLR
 DATA_DIR        = "input/cifar-10-batches-py"
 OUTPUT_DIR      = "output"
 CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "cifar_checkpoint_v2.pth")
-BATCH_SIZE      = 64
+BATCH_SIZE      = 256
 EPOCHS          = 50
 LR              = 0.001
 SCHEDULER_GAMMA = 0.95
@@ -88,8 +88,8 @@ def load_data():
     train_ds = CIFARDataset(train_data, train_lbls, transform=transform_train)
     test_ds  = CIFARDataset(test_data,  test_lbls,  transform=transform_test)
 
-    train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True,  num_workers=2)
-    test_loader  = DataLoader(test_ds,  batch_size=BATCH_SIZE, shuffle=False, num_workers=2)
+    train_loader = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True,  num_workers=4)
+    test_loader  = DataLoader(test_ds,  batch_size=BATCH_SIZE, shuffle=False, num_workers=4)
 
     return train_loader, test_loader, classes, num_classes
 
