@@ -5,18 +5,17 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from torchvision.transforms import transforms
-from torch.optim.lr_scheduler import ExponentialLR
+from torch.optim.lr_scheduler import CosineAnnealingLR
 
 # ──────────────────────────────────────────
 # Config
 # ──────────────────────────────────────────
 DATA_DIR        = "input/cifar-10-batches-py"
 OUTPUT_DIR      = "output"
-CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "cifar_checkpoint_v2.pth")
+CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "cifar_checkpoint_v3.pth")
 BATCH_SIZE      = 256
-EPOCHS          = 50
+EPOCHS          = 100
 LR              = 0.001
-SCHEDULER_GAMMA = 0.95
 USE_COARSE      = False   # True → 20 superclasses, False → all fine classes
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -75,6 +74,8 @@ def load_data():
     transform_train = transforms.Compose([
         transforms.RandomCrop(32, padding=4),
         transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(15),
+        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.3),
         transforms.ToTensor(),
         transforms.Normalize((0.5071, 0.4867, 0.4408),
                              (0.2675, 0.2565, 0.2761)),
@@ -218,9 +219,9 @@ def main():
     train_loader, test_loader, classes, num_classes = load_data()
 
     model     = CNN(num_classes=num_classes)
-    loss_fn   = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
-    scheduler = ExponentialLR(optimizer, gamma=SCHEDULER_GAMMA)
+    loss_fn   = nn.CrossEntropyLoss(label_smoothing=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
+    scheduler = CosineAnnealingLR(optimizer, T_max=EPOCHS)
 
     start_epoch, best_accuracy = load_checkpoint(model, optimizer, scheduler, num_classes)
 
