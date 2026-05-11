@@ -12,7 +12,7 @@ from torch.optim.lr_scheduler import ExponentialLR
 # ──────────────────────────────────────────
 DATA_DIR        = "input/cifar-10-batches-py"
 OUTPUT_DIR      = "output"
-CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "cifar_checkpoint.pth")
+CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "cifar_checkpoint_v2.pth")
 BATCH_SIZE      = 64
 EPOCHS          = 50
 LR              = 0.001
@@ -100,34 +100,36 @@ def load_data():
 class CNN(nn.Module):
     def __init__(self, num_classes=10):
         super().__init__()
+        # Change 1: doubled filters (3→32→64→128→256)
+        # Change 2: stride=2 convolutions replace every MaxPool2d
         self.cnn = nn.Sequential(
-            nn.Conv2d(3, 16, 5),
-            nn.BatchNorm2d(16),
-            nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-
-            nn.Conv2d(16, 32, 5),
+            nn.Conv2d(3, 32, 3, stride=2, padding=1),   # 32×32 → 16×16
             nn.BatchNorm2d(32),
             nn.ReLU(),
-            nn.MaxPool2d(2, 2),
 
-            nn.Conv2d(32, 64, 3, padding=1),
+            nn.Conv2d(32, 64, 3, stride=2, padding=1),  # 16×16 → 8×8
             nn.BatchNorm2d(64),
             nn.ReLU(),
-            nn.MaxPool2d(2, 2),
 
-            nn.Conv2d(64, 128, 3, padding=1),
+            nn.Conv2d(64, 128, 3, stride=2, padding=1), # 8×8 → 4×4
             nn.BatchNorm2d(128),
             nn.ReLU(),
-            nn.MaxPool2d(2, 2),
-        )
-        self.classifier = nn.Sequential(
-            nn.Linear(128, 256),
+
+            nn.Conv2d(128, 256, 3, stride=2, padding=1),# 4×4 → 2×2
+            nn.BatchNorm2d(256),
             nn.ReLU(),
-            nn.Dropout(0.5),
-            nn.Linear(256, 128),
+        )
+        # Change 3: deeper classifier (flattened size is now 256*2*2 = 1024)
+        self.classifier = nn.Sequential(
+            nn.Linear(1024, 512),
+            nn.ReLU(),
+            nn.Dropout(0.4),
+            nn.Linear(512, 256),
             nn.ReLU(),
             nn.Dropout(0.3),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.Dropout(0.2),
             nn.Linear(128, num_classes),
         )
 
