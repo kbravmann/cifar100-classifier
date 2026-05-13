@@ -136,3 +136,4 @@ Key hyperparameters (all in `src/train.py`):
 To share model weights, either:
 - Use [Git LFS](https://git-lfs.github.com/): `git lfs track "checkpoints/*.pth"`
 - Upload as a [GitHub Release asset](https://docs.github.com/en/repositories/releasing-projects-on-github)
+# cifar100-classifier
