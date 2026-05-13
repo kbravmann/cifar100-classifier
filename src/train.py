@@ -150,6 +150,10 @@ def main():
 
     print(f"\nDone. Best test accuracy: {best_accuracy:.4f}")
 
+    print("\n── Generating visualisations ───────────────────────────────────")
+    from src.evaluate import run_all
+    run_all(test_loader=test_loader, class_names=class_names, device=device)
+
 
 if __name__ == "__main__":
     main()

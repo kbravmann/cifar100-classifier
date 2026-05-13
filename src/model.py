@@ -19,7 +19,7 @@ class CIFAR100CNN(nn.Module):
     def __init__(self, num_classes: int = 100):
         super().__init__()
 
-        self.features = nn.Sequential(
+        self.cnn = nn.Sequential(
             nn.Conv2d(3, 32, kernel_size=3, stride=2, padding=1),   # 32×32 → 16×16
             nn.BatchNorm2d(32),
             nn.ReLU(inplace=True),
@@ -51,6 +51,6 @@ class CIFAR100CNN(nn.Module):
         )
 
     def forward(self, x):
-        x = self.features(x)
+        x = self.cnn(x)
         x = x.view(x.size(0), -1)
         return self.classifier(x)
