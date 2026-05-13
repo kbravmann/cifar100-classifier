@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments & Replit internals
+.pythonlibs/
+.upm/
+.local/
+.cache/
+.agents/
+.replit
+replit.nix
+
+# Dataset — large binary files, download separately
+data/
+
+# Model checkpoints — use Git LFS or share via release assets
+# To track with Git LFS: git lfs track "checkpoints/*.pth"
+checkpoints/
+
+# Results — regenerate with: python src/evaluate.py
+results/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# Misc
+*.zip
+attached_assets/
