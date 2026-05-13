@@ -12,11 +12,12 @@ a confusion matrix.
 | Dataset | CIFAR-100 (100 fine-grained classes) |
 | Best test accuracy | 50.66% |
 | Epochs trained | 100 |
-| Optimizer | AdamW (lr=0.001, weight\_decay=1e-4) |
+| Optimizer | AdamW (lr=0.001, weight_decay=1e-4) |
 | Scheduler | Cosine Annealing LR |
 
-> CIFAR-100 is significantly harder than CIFAR-10 — random chance is 1%.
-> State-of-the-art models (WideResNet, ViT) reach ~85–90%.
+> **Note:** CIFAR-100 is significantly harder than CIFAR-10 — random chance is 1%.
+> State-of-the-art models (WideResNet, ViT) achieve ~85–90% accuracy. This project
+> demonstrates foundational CNN training techniques on a challenging dataset.
 
 ## Project Structure
 
@@ -118,8 +119,6 @@ This loads `checkpoints/best_model.pth` and writes three plots to `results/`:
 
 ## Training Configuration
 
-Key hyperparameters (all in `src/train.py`):
-
 | Parameter | Value |
 |---|---|
 | Batch size | 256 |
@@ -130,10 +129,36 @@ Key hyperparameters (all in `src/train.py`):
 | Label smoothing | 0.1 |
 | Augmentation | RandomCrop, RandomHFlip, RandomRotation(15°), ColorJitter |
 
+## Results Visualization
+
+### Accuracy Curve
+![Accuracy Curve](results/accuracy_curve.png)
+
+### Loss Curve
+![Loss Curve](results/loss_curve.png)
+
+### Confusion Matrix (Top-20 Classes)
+![Confusion Matrix](results/confusion_matrix.png)
+
+## What I Learned
+
+This project provided hands-on experience with key CNN training concepts:
+
+- **CNN Fundamentals:** Designing convolutional architectures with batch normalization and strided convolutions for spatial downsampling on small images (32×32).
+
+- **Overfitting & Regularization:** Using dropout layers, weight decay, and data augmentation to prevent overfitting on a challenging 100-class dataset. The gap between training and test accuracy highlights the importance of these techniques.
+
+- **Data Augmentation:** Applying RandomCrop, RandomHFlip, RandomRotation, and ColorJitter during training to improve model generalization and robustness.
+
+- **Learning Rate Scheduling:** Implementing Cosine Annealing LR decay to smoothly reduce the learning rate and improve convergence.
+
+- **Evaluation & Visualization:** Generating training curves and confusion matrices to identify which classes the model struggles with and gain insights into model behavior.
+
+- **Experiment Organization:** Structuring the project with separate modules for data loading, model definition, training, and evaluation, making it easy to iterate and reproduce results.
+
 ## Notes on Large Files
 
 **Dataset** and **checkpoints** are excluded from git (see `.gitignore`).
 To share model weights, either:
 - Use [Git LFS](https://git-lfs.github.com/): `git lfs track "checkpoints/*.pth"`
 - Upload as a [GitHub Release asset](https://docs.github.com/en/repositories/releasing-projects-on-github)
-# cifar100-classifier
