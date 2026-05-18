@@ -22,9 +22,9 @@ args = "Train CIFAR"
 name = "Train CIFAR"
 author = "agent"
 
-[workflows.workflow.metadata]
-outputType = "console"
-
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python3 -m src.train"
+
+[workflows.workflow.metadata]
+outputType = "console"
