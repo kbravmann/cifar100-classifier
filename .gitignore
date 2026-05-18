@@ -25,9 +25,6 @@ data/
 # To track with Git LFS: git lfs track "checkpoints/*.pth"
 checkpoints/
 
-# Results — regenerate with: python src/evaluate.py
-results/
-
 # Jupyter
 .ipynb_checkpoints/
 notebooks/.ipynb_checkpoints/
