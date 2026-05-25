@@ -2,8 +2,7 @@
 
 A convolutional neural network trained from scratch on the CIFAR-100 dataset,
 built with PyTorch. The project includes a custom CNN architecture, a full
-training pipeline, and an evaluation script that generates accuracy curves and
-a confusion matrix.
+training pipeline, evaluation metrics, and prediction visualizations.
 
 ## Results
 
@@ -12,12 +11,49 @@ a confusion matrix.
 | Dataset | CIFAR-100 (100 fine-grained classes) |
 | Best test accuracy | 50.66% |
 | Epochs trained | 100 |
-| Optimizer | AdamW (lr=0.001, weight_decay=1e-4) |
+| Optimizer | AdamW (lr=0.001, weight\_decay=1e-4) |
 | Scheduler | Cosine Annealing LR |
 
 > **Note:** CIFAR-100 is significantly harder than CIFAR-10 — random chance is 1%.
 > State-of-the-art models (WideResNet, ViT) achieve ~85–90% accuracy. This project
-> demonstrates foundational CNN training techniques on a challenging dataset.
+> demonstrates foundational CNN training techniques on a challenging 100-class dataset.
+
+---
+
+## Example Predictions
+
+The model runs inference on the 10,000-image test set. Below are sample outputs
+from `generate_predictions.py` — **green borders** indicate correct predictions,
+**red borders** indicate mistakes. Each tile shows the predicted class and the
+model's confidence score.
+
+### Sample Test Predictions
+![Sample Predictions](assets/predictions.png)
+
+### Most Confident Misclassifications
+These are the cases where the model was *most certain* but completely wrong —
+a useful diagnostic for understanding where the model's learned representations
+break down (e.g. visually similar superclasses like *pickup truck* vs *bus*).
+
+![Misclassifications](assets/misclassifications.png)
+
+---
+
+## Training Curves
+
+### Accuracy
+![Accuracy Curve](results/accuracy_curve.png)
+
+### Loss
+![Loss Curve](results/loss_curve.png)
+
+### Full Training Dashboard
+![Training Dashboard](results/training_dashboard.png)
+
+### Confusion Matrix (Top-20 Most-Confused Classes)
+![Confusion Matrix](results/confusion_matrix.png)
+
+---
 
 ## Project Structure
 
@@ -25,34 +61,43 @@ a confusion matrix.
 cifar100-classifier/
 │
 ├── README.md
-├── pyproject.toml          # Dependencies (torch, torchvision, etc.)
+├── pyproject.toml              # Dependencies (torch, torchvision, etc.)
 ├── uv.lock
 ├── .gitignore
+├── generate_predictions.py     # Generates assets/predictions.png and
+│                               # assets/misclassifications.png
+│
+├── src/
+│   ├── dataset.py              # CIFAR100Dataset, transforms, load_data()
+│   ├── model.py                # CIFAR100CNN architecture
+│   ├── train.py                # Training loop, checkpoint saving, main entry point
+│   └── evaluate.py             # Evaluation + accuracy/loss/confusion matrix plots
 │
 ├── notebooks/
 │   └── cifar100_experiments.ipynb   # Original Colab exploration notebook
 │
-├── src/
-│   ├── dataset.py          # CIFAR100Dataset, transforms, load_data()
-│   ├── model.py            # CIFAR100CNN architecture
-│   ├── train.py            # Training loop, checkpoint saving, main entry point
-│   └── evaluate.py         # Evaluation + accuracy/loss/confusion matrix plots
+├── assets/
+│   ├── predictions.png         # Sample predictions grid (green = correct)
+│   └── misclassifications.png  # Most confident wrong predictions
+│
+├── results/
+│   ├── training_history.json
+│   ├── accuracy_curve.png
+│   ├── loss_curve.png
+│   ├── training_dashboard.png
+│   └── confusion_matrix.png
 │
 ├── checkpoints/
-│   └── best_model.pth      # Best model weights (not committed — see below)
+│   └── best_model.pth          # Best model weights (not committed — see below)
 │
-├── data/
-│   └── cifar-100/          # Raw CIFAR-100 binary files (not committed)
-│       ├── data_batch_1
-│       ├── test_batch
-│       └── batches.meta
-│
-└── results/
-    ├── training_history.json
-    ├── accuracy_curve.png
-    ├── loss_curve.png
-    └── confusion_matrix.png
+└── data/
+    └── cifar-100/              # Raw CIFAR-100 binary files (not committed)
+        ├── data_batch_1
+        ├── test_batch
+        └── batches.meta
 ```
+
+---
 
 ## Model Architecture
 
@@ -71,12 +116,14 @@ Input (3 × 32 × 32)
 
 Total parameters: **1,091,300**
 
+---
+
 ## Getting Started
 
 ### 1. Install dependencies
 
 ```bash
-pip install torch torchvision numpy matplotlib scikit-learn
+pip install torch torchvision numpy matplotlib scikit-learn pillow
 ```
 
 Or with `uv`:
@@ -105,6 +152,7 @@ python src/train.py
 
 Checkpoints are saved to `checkpoints/best_model.pth` whenever test accuracy
 improves. Training history is written to `results/training_history.json`.
+All plots are generated automatically when training completes.
 
 ### 4. Evaluate and generate plots
 
@@ -112,10 +160,19 @@ improves. Training history is written to `results/training_history.json`.
 python src/evaluate.py
 ```
 
-This loads `checkpoints/best_model.pth` and writes three plots to `results/`:
-- `accuracy_curve.png`
-- `loss_curve.png`
-- `confusion_matrix.png` (top-20 most-confused classes)
+Writes four plots to `results/`: accuracy curve, loss curve, training dashboard,
+and a confusion matrix for the 20 most-confused classes.
+
+### 5. Generate prediction visualizations
+
+```bash
+python generate_predictions.py
+```
+
+Writes `assets/predictions.png` and `assets/misclassifications.png` using the
+best saved checkpoint.
+
+---
 
 ## Training Configuration
 
@@ -129,32 +186,29 @@ This loads `checkpoints/best_model.pth` and writes three plots to `results/`:
 | Label smoothing | 0.1 |
 | Augmentation | RandomCrop, RandomHFlip, RandomRotation(15°), ColorJitter |
 
-## Results Visualization
-
-### Accuracy Curve
-![Accuracy Curve](results/accuracy_curve.png)
-
-### Loss Curve
-![Loss Curve](results/loss_curve.png)
-
-### Confusion Matrix (Top-20 Classes)
-![Confusion Matrix](results/confusion_matrix.png)
+---
 
 ## What I Learned
 
-This project provided hands-on experience with key CNN training concepts:
+- **CNN Fundamentals:** Designing convolutional architectures with batch normalization
+  and strided convolutions for spatial downsampling on small images (32×32).
 
-- **CNN Fundamentals:** Designing convolutional architectures with batch normalization and strided convolutions for spatial downsampling on small images (32×32).
+- **Overfitting & Regularization:** Using dropout, weight decay, and data augmentation
+  to reduce the gap between training and test accuracy on a 100-class dataset.
 
-- **Overfitting & Regularization:** Using dropout layers, weight decay, and data augmentation to prevent overfitting on a challenging 100-class dataset. The gap between training and test accuracy highlights the importance of these techniques.
+- **Data Augmentation:** Applying RandomCrop, RandomHFlip, RandomRotation, and
+  ColorJitter to improve model generalization.
 
-- **Data Augmentation:** Applying RandomCrop, RandomHFlip, RandomRotation, and ColorJitter during training to improve model generalization and robustness.
+- **Learning Rate Scheduling:** Implementing Cosine Annealing LR decay for smooth
+  convergence.
 
-- **Learning Rate Scheduling:** Implementing Cosine Annealing LR decay to smoothly reduce the learning rate and improve convergence.
+- **Evaluation & Visualization:** Generating training curves, confusion matrices, and
+  per-image prediction grids to gain insight into model behavior.
 
-- **Evaluation & Visualization:** Generating training curves and confusion matrices to identify which classes the model struggles with and gain insights into model behavior.
+- **Experiment Organization:** Structuring the project with separate modules for data,
+  model, training, and evaluation — making it easy to iterate and reproduce results.
 
-- **Experiment Organization:** Structuring the project with separate modules for data loading, model definition, training, and evaluation, making it easy to iterate and reproduce results.
+---
 
 ## Notes on Large Files
 
